@@ -1,2 +1,12 @@
-# PDFs (enunciados, material de apoyo)
+# PDFs (enunciados, informes) y trazas
 *.pdf
+
+# Trazas de MAWI y sus binarios de pcap2bin (no se suben)
+datos/
+*.bin
+
+# Compilados
+bin/
+*.o
+
+docs/

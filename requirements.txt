@@ -1,0 +1,5 @@
+# Dependencias de Python para los scripts de experimentos y figuras.
+# Usar un entorno virtual:  python3 -m venv .venv && . .venv/bin/activate
+numpy>=2.0
+matplotlib>=3.8
+pandas>=2.0
