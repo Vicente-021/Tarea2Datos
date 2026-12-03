@@ -124,12 +124,13 @@
 
 % ---------------------------------------------------------------------------
 \begin{frame}{La matriz que no se guarda}
-  \begin{block}{Una entrada de $C$}
+  \begin{block}{De la semilla a la entrada de $C$}
     \[
-      C_{ji}=\tan\!\left(\pi\left(u-\tfrac12\right)\right),\quad
-      u=\left(\left\lfloor \tfrac{h}{2^{12}}\right\rfloor+\tfrac12\right)2^{-52},
-      \quad
-      h=M(g_j\oplus i),\ \ g_j=M(s\oplus j),\ \ s=M(\sigma)
+      \begin{aligned}
+        s &= M(\sigma)\;\longrightarrow\; g_j=M(s\oplus j)\;\longrightarrow\; h=M(g_j\oplus i)\\[2pt]
+        u &= \left(\left\lfloor \tfrac{h}{2^{12}}\right\rfloor+\tfrac12\right)2^{-52}
+        \;\longrightarrow\; C_{ji}=\tan\!\left(\pi\left(u-\tfrac12\right)\right)
+      \end{aligned}
     \]
   \end{block}
   \begin{itemize}
