@@ -85,27 +85,40 @@
 \end{frame}
 
 % ---------------------------------------------------------------------------
-\begin{frame}{Cómo funciona: 1-estabilidad y mediana}
-  Pesos Cauchy i.i.d.\ por IP y fila; el sketch es $y=Cx$.
-
+\begin{frame}{La receta}
+  \begin{enumerate}
+    \item A cada IP se le asignan $k$ pesos, uno por fila: en total $k\cdot N$ números.
+    \item Cada paquete \textbf{suma la columna} de su IP:
+          \[ y \;\mathrel{+}=\; C_{\cdot,i} \]
+    \item Al cerrar el período, $y$ es un vector de $k$ números. Restando los dos períodos:
+          \[ d_j \;=\; y_{\text{lun}}[j]-y_{\text{mar}}[j] \;=\; \sum_i C_{ji}\,(a_i-b_i) \]
+  \end{enumerate}
   \medskip
-  \begin{block}{1-estabilidad}
+  \centering
+  Cada coordenada es una suma ponderada al azar de las diferencias por IP.
+\end{frame}
+
+\begin{frame}{Por qué funciona: la mediana}
+  \begin{block}{1-estabilidad de la Cauchy}
     \[
-      (y_a-y_b)_j \;=\; \sum_i C_{ji}(a_i-b_i) \;\overset{d}{=}\; \|a-b\|_1\, X_j,
-      \qquad X_j \text{ Cauchy}
+      d_j=\sum_i C_{ji}\,(a_i-b_i)\;\;\overset{d}{=}\;\;\|a-b\|_1\,X_j,
+      \qquad X_j \text{ Cauchy estándar}
     \]
   \end{block}
 
+  Cada fila es una \textbf{medición} de $P=\|a-b\|_1$ con un ruido multiplicativo
+  de signo y tamaño desconocidos.
+
   \begin{block}{Estimador}
     \[
-      \hat L \;=\; \operatorname{mediana}_{j=1..k}\bigl|y_a[j]-y_b[j]\bigr|
-      \quad\text{porque}\quad \operatorname{mediana}(|X|)=1
+      \hat L=\operatorname{mediana}_{j=1..k}|d_j|
+      \qquad\text{porque}\qquad \operatorname{mediana}(|X|)=1
     \]
   \end{block}
 
   \small
-  Cada fila es una medición del valor buscado con un ruido multiplicativo;
-  la mediana ignora las filas de cola pesada, el promedio no convergería.
+  Con $k=512$ y $P=10$: la mediana dio $10{,}75$ y el promedio $52$, porque una
+  fila valió 4139. El promedio no converge: la Cauchy no tiene media.
 \end{frame}
 
 % ---------------------------------------------------------------------------
