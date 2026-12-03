@@ -61,8 +61,10 @@
 % ---------------------------------------------------------------------------
 \begin{frame}{Por qué un sketch}
   \begin{itemize}
-    \item Exacto exige una tabla IP$\to$cuenta por período:
-          hasta \textbf{1{,}17 millones} de IPs distintas en un minuto, \textbf{9--76 MB} por intervalo.
+    \item Exacto exige una tabla IP$\to$cuenta por intervalo: hasta
+          \textbf{1{,}17 millones} de IPs distintas en un minuto, y la tabla
+          pesa entre \textbf{9 y 76 MB} según el largo del intervalo
+          ($T=10$ a $120$\,s).
     \item Un sketch resume cada vector en \textbf{512 números} (4 KiB):
           el tamaño no depende del tráfico.
     \item Estimamos $\|a-b\|_1$ con error de \textbf{5--7\,\%} sin guardar
