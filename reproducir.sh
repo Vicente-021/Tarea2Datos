@@ -31,8 +31,11 @@ cd "$(dirname "$0")"
 
 DATOS=${DATOS:-datos}
 RES=${RES:-resultados}
-TS=(${TS:-10 30 60 120})
-SEMILLAS=(${SEMILLAS:-42 1234 2027 777 99991})
+TS_STR=${TS:-10 30 60 120}
+SEM_STR=${SEMILLAS:-42 1234 2027 777 99991}
+read -r -a TS_ARR <<< "$TS_STR"
+read -r -a SEM_ARR <<< "$SEM_STR"
+export TS="$TS_STR" SEMILLAS="$SEM_STR"   # los scripts de Python leen estas
 NC=${NC:-$(nproc)}
 PY=${PYTHON:-python3}
 TRAZA26="$DATOS/201801261400.bin"
@@ -53,7 +56,7 @@ echo "   ok; detalle en $RES/verificar.log"
 
 # ------------------------------------------------------------ referencia exacta
 echo "== 1. referencia exacta: dia 26, T = ${TS[*]}"
-for T in "${TS[@]}"; do
+for T in "${TS_ARR[@]}"; do
     bin/exacto --traza "$TRAZA26" --T "$T" \
         --salida "$RES/exacto_26_T$T.csv" 2> "$RES/exacto_26_T$T.log" &
 done
@@ -69,10 +72,10 @@ bin/exacto --traza "$TRAZA26" --traza-b "$DATOS/201801301400.bin" --T 60 \
 wait
 
 # ---------------------------------------------------------------------- sketch
-echo "== 2. sketch: ${#TS[@]} T x ${#SEMILLAS[@]} semillas (hasta $NC en paralelo)"
+echo "== 2. sketch: ${#TS_ARR[@]} T x ${#SEM_ARR[@]} semillas (hasta $NC en paralelo)"
 n=0
-for T in "${TS[@]}"; do
-    for S in "${SEMILLAS[@]}"; do
+for T in "${TS_ARR[@]}"; do
+    for S in "${SEM_ARR[@]}"; do
         bin/intervalos --traza "$TRAZA26" --T "$T" --k 512 --sigma "$S" --B 4096 \
             --salida "$RES/int_26_T${T}_s${S}.csv" 2> "$RES/int_26_T${T}_s${S}.log" &
         n=$((n + 1))
