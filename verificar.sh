@@ -31,7 +31,7 @@ if bin/verificar; then ok "bin/verificar"; else mal "bin/verificar"; fi
 paso "Comprobacion 4: cache con paquetes sinteticos"
 if bin/verificar_cache; then ok "bin/verificar_cache"; else mal "bin/verificar_cache"; fi
 
-TRAZA=datos/201801261400.bin
+TRAZA=${DATOS:-datos}/201801261400.bin
 if [ -s "$TRAZA" ]; then
     paso "Comprobacion 4: cache vs sin cache sobre traza real (T = 10 s)"
     TMP=$(mktemp -d)

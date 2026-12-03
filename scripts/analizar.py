@@ -25,9 +25,9 @@ RES = os.path.join(RAIZ, "resultados")
 FIG = os.path.join(RES, "figuras")
 os.makedirs(FIG, exist_ok=True)
 
-TS = [10, 30, 60, 120]
+TS = [int(x) for x in os.environ.get("TS", "10 30 60 120").split()]
 KS = [32, 128, 512]
-SEMILLAS = [42, 1234, 2027, 777, 99991]
+SEMILLAS = [int(x) for x in os.environ.get("SEMILLAS", "42 1234 2027 777 99991").split()]
 
 
 def leer(path):
@@ -92,7 +92,10 @@ def main():
 
         # figura: exacto + banda de estimaciones (k=512)
         if T == TS[0]:
-            fig, axes = plt.subplots(2, 2, figsize=(10, 6.2), sharey=True)
+            filas = (len(TS) + 1) // 2
+            cols = 2 if len(TS) > 1 else 1
+            fig, axes = plt.subplots(filas, cols, figsize=(5 * cols, 3.1 * filas),
+                                     sharey=True, squeeze=False)
             axes = axes.ravel()
         ax = axes[TS.index(T)]
         t = [ex[q]["t_inicio_s"] for q in qs]
@@ -115,8 +118,11 @@ def main():
         ax.set_xlabel("t (s)")
         ax.set_ylim(0, 1)
         ax.grid(alpha=0.25)
-    axes[0].set_ylabel("$r_q$")
-    axes[2].set_ylabel("$r_q$")
+    for ax in axes[:len(TS)]:
+        if ax.get_subplotspec().colspan.start == 0:
+            ax.set_ylabel("$r_q$")
+    for ax in axes[len(TS):]:
+        ax.axis("off")
     axes[0].legend(fontsize=8, loc="lower left")
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "rq_paneles.png"), dpi=160)
