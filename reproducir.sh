@@ -83,15 +83,21 @@ echo "== 5. análisis"
 python3 scripts/analizar.py
 python3 scripts/tabla_phi.py
 python3 scripts/comparar_dias.py --exacto "$RES/exacto_25_26_T60.csv" \
+    --exacto-log "$RES/exacto_25_26_T60.log" --par "25 vs 26" \
+    --tex "$RES/tabla_dias_25_26.tex" \
     --salida "$RES/dias_25_26.csv" \
     "$DATOS/201801251400.bin" "$RES/sk_25_s42.bin" \
     "$DATOS/201801261400.bin" "$RES/sk_26_s42.bin" > /dev/null
 python3 scripts/comparar_dias.py --exacto "$RES/exacto_26_30_T60.csv" \
+    --exacto-log "$RES/exacto_26_30_T60.log" --par "26 vs 30" \
+    --tex "$RES/tabla_dias_26_30.tex" \
     --salida "$RES/dias_26_30.csv" \
     "$DATOS/201801261400.bin" "$RES/sk_26_s42.bin" \
     "$DATOS/201801301400.bin" "$RES/sk_30_s42.bin" > /dev/null
 python3 scripts/comparar_dias.py --salida "$RES/dias_25_26_semilla_distinta.csv" \
     "$DATOS/201801251400.bin" "$RES/sk_25_s42.bin" \
     "$DATOS/201801261400.bin" "$RES/sk_26_s1234.bin" > /dev/null
+
+cat "$RES/tabla_dias_25_26.tex" "$RES/tabla_dias_26_30.tex" > "$RES/tabla_dias.tex"
 
 echo "== listo. resultados en $RES/ e informe/main.pdf con 'make informe'"

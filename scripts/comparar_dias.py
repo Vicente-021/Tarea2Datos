@@ -13,6 +13,7 @@ total sobre todos los intervalos cerrados (suma de sketches por linealidad).
 """
 import argparse
 import csv
+import os
 import struct
 import sys
 
@@ -43,6 +44,9 @@ def main():
     ap.add_argument("b"), ap.add_argument("sk_b")
     ap.add_argument("--exacto", default=None)
     ap.add_argument("--salida", default=None)
+    ap.add_argument("--exacto-log", default=None)
+    ap.add_argument("--par", default=None)
+    ap.add_argument("--tex", default=None)
     ap.add_argument("--ks", default="32,128,512")
     args = ap.parse_args()
 
@@ -108,6 +112,28 @@ def main():
 
     if out is not sys.stdout:
         out.close()
+
+    if args.tex:
+        total = {}
+        if args.exacto_log and os.path.exists(args.exacto_log):
+            for linea in open(args.exacto_log):
+                if linea.startswith("TOTAL"):
+                    total = dict(q.split("=", 1) for q in linea.split()[1:] if "=" in q)
+        if total:
+            def miles(n):
+                return f"{int(round(n)):,}".replace(",", "\\,")
+
+            def decimal(x, d):
+                return f"{x:.{d}f}".replace(".", ",")
+
+            Lex, Na, Nb = float(total["L"]), float(total["N_a"]), float(total["N_b"])
+            Lh = Lt[512] if 512 in Lt else Lt[ks[-1]]
+            dif = abs(Na - Nb)
+            fila = (f"{args.par or '?'} & {miles(Lex)} & {miles(Lh)} & {miles(Na + Nb)} & "
+                    f"{decimal(float(total['r']), 5)} & {miles(dif)} & "
+                    f"{miles(Lex / dif)} \\\\")
+            open(args.tex, "w").write(fila + "\n")
+            print("fila latex:", fila, file=sys.stderr)
 
 
 if __name__ == "__main__":
