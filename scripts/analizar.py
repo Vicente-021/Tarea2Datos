@@ -92,9 +92,9 @@ def main():
 
         # figura: exacto + banda de estimaciones (k=512)
         if T == TS[0]:
-            filas = (len(TS) + 1) // 2
+            nfilas = (len(TS) + 1) // 2
             cols = 2 if len(TS) > 1 else 1
-            fig, axes = plt.subplots(filas, cols, figsize=(5 * cols, 3.1 * filas),
+            fig, axes = plt.subplots(nfilas, cols, figsize=(5 * cols, 3.1 * nfilas),
                                      sharey=True, squeeze=False)
             axes = axes.ravel()
         ax = axes[TS.index(T)]

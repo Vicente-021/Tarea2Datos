@@ -87,8 +87,19 @@ Ejemplos:
 ## Experimentos
 
 ```bash
-./reproducir.sh          # compila, corre todo y genera resultados/
+./reproducir.sh                      # compila, corre todo y genera resultados/
+
+DATOS=/otra/ruta ./reproducir.sh     # trazas en otro directorio
+TS="10 60" SEMILLAS="42 7" ./reproducir.sh   # corrida reducida (para probar)
+PYTHON=.venv/bin/python ./reproducir.sh      # interprete con numpy/matplotlib
 ```
+
+`reproducir.sh` compila, corre las comprobaciones de la Actividad 1, la
+referencia exacta, el barrido de 4 `T` × 5 semillas, el costo del caché, la
+comparación entre días, y deja en `resultados/` las tablas (`tabla_error.tex`,
+`tabla_phi.tex`, `tabla_dias.tex`) y la figura (`figuras/rq_paneles.png`).
+Las variables `TS`, `SEMILLAS`, `NC`, `DATOS`, `RES` y `PYTHON` permiten
+ajustar la corrida sin editar el archivo.
 
 Semillas usadas en las cinco repeticiones: `σ ∈ {42, 1234, 2027, 777, 99991}`.
 Tamaño de intervalo: `T ∈ {10, 30, 60, 120}` s. Filas del sketch:

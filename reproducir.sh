@@ -114,10 +114,10 @@ echo "== 5. analisis: tablas y figura"
 "$PY" scripts/analizar.py
 "$PY" scripts/tabla_phi.py
 
-comparar_dias() {  # par, traza_a, sk_a, traza_b, sk_b, exacto_csv, exacto_log, tex
-    "$PY" scripts/comparar_dias.py --exacto "$6" --exacto-log "$7" --par "$1" \
+comparar_dias() {  # par(25_26), traza_a, sk_a, traza_b, sk_b, exacto_csv, exacto_log, tex
+    "$PY" scripts/comparar_dias.py --exacto "$6" --exacto-log "$7" --par "${1/_/ vs }" \
         --tex "$8" --salida "$RES/dias_$1.csv" \
-        "$2" "$3" "$4" "$5" > /dev/null
+        "$2" "$3" "$4" "$5" > /dev/null 2> "$RES/dias_$1.log"
 }
 comparar_dias "25_26" "$DATOS/201801251400.bin" "$RES/sk_25_s42.bin" \
     "$TRAZA26" "$RES/sk_26_s42.bin" \
