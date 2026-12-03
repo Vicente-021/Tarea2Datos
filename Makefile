@@ -2,8 +2,8 @@ CXX      ?= g++
 CXXFLAGS ?= -O2 -march=native -std=c++17 -Wall -Wextra
 BIN      := bin
 
-.PHONY: all clean
-all: $(BIN)/verificar $(BIN)/verificar_cache $(BIN)/pcap2bin
+.PHONY: all clean informe
+all: $(BIN)/verificar $(BIN)/verificar_cache $(BIN)/intervalos $(BIN)/exacto $(BIN)/pcap2bin
 
 $(BIN):
 	mkdir -p $@
@@ -18,3 +18,6 @@ $(BIN)/pcap2bin: tools/pcap2bin.cpp | $(BIN)
 
 clean:
 	rm -rf $(BIN)
+
+informe:
+	cd informe && latexmk -pdf -interaction=nonstopmode -quiet main.tex

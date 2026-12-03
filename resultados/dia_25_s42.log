@@ -1,0 +1,1 @@
+RESUMEN traza=datos/201801251400.bin T=60 k=512 sigma=42 B=4096 vias=4 Q=16 comparaciones=14 esperado=14 verif=OK paquetes=103704262 D=900.054 tiempo_s=579.738 throughput_pkt_s=178881 llamadas=19377651 phi=0.186855 mem_sketches=8192 mem_cache=32768 fuera_de_orden=0

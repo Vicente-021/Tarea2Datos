@@ -1,0 +1,2 @@
+TOTAL L=192213482 N_a=97123876 N_b=95287278 r=0.9989726583 entradas_a=13838929 entradas_b=13922387 mem_totales=1059987472
+RESUMEN modo=dos traza=datos/201801251400.bin T=60 Q_a=15 Q_b=15 comparaciones=13 esperado=13 verif=OK D_a=900.000 D_b=899.927 tiempo_s=107.884 mem_max_intervalo=79243744 entradas_max=2337054

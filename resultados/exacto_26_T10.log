@@ -1,0 +1,1 @@
+RESUMEN modo=una traza=datos/201801261400.bin T=10 Q_a=90 Q_b=0 comparaciones=88 esperado=88 verif=OK D_a=899.927 D_b=0.000 tiempo_s=20.328 mem_max_intervalo=9151760 entradas_max=264303

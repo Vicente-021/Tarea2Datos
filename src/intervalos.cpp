@@ -17,7 +17,7 @@ namespace {
 
 struct Args {
     std::string traza;
-    std::string salida;
+    std::string salida, sketches;
     double T = 60.0;
     uint32_t k = 512;
     uint64_t sigma = 42;
@@ -36,6 +36,7 @@ void uso(const char* p) {
         "  --B B            casillas del cache (0 = sin cache, default 4096)\n"
         "  --vias W         vias por conjunto (default 4)\n"
         "  --salida CSV     archivo de salida (default stdout)\n"
+        "  --sketches BIN   guardar el sketch de cada intervalo cerrado\n"
         "  --limite N       procesar a lo mas N paquetes (0 = todos)\n",
         p);
 }
@@ -54,6 +55,7 @@ Args parsear(int argc, char** argv) {
         };
         if (f == "--traza") a.traza = val("--traza");
         else if (f == "--salida") a.salida = val("--salida");
+        else if (f == "--sketches") a.sketches = val("--sketches");
         else if (f == "--T") a.T = std::strtod(val("--T"), nullptr);
         else if (f == "--k") a.k = static_cast<uint32_t>(std::strtoul(val("--k"), nullptr, 10));
         else if (f == "--sigma") a.sigma = std::strtoull(val("--sigma"), nullptr, 0);
@@ -91,6 +93,17 @@ int main(int argc, char** argv) {
     }
 
     std::fprintf(out, "q,t_inicio_s,N_q,N_prev,L32,L128,L512,r32,r128,r512\n");
+
+    FILE* fs = nullptr;
+    if (!a.sketches.empty()) {
+        fs = std::fopen(a.sketches.c_str(), "wb");
+        if (!fs) { std::perror("fopen sketches"); return 1; }
+        const char magic[4] = {'S', 'K', 'C', 'H'};
+        std::fwrite(magic, 1, 4, fs);
+        std::fwrite(&a.k, sizeof(a.k), 1, fs);
+        std::fwrite(&a.sigma, sizeof(a.sigma), 1, fs);
+        std::fwrite(&T_us, sizeof(T_us), 1, fs);
+    }
 
     const Matriz M(a.k, a.sigma);
     Sketch A(M), P(M);
@@ -136,6 +149,13 @@ int main(int argc, char** argv) {
                 ++comparaciones;
             }
 
+            if (fs) {
+                const uint32_t q32 = static_cast<uint32_t>(q);
+                std::fwrite(&q32, sizeof(q32), 1, fs);
+                std::fwrite(&NA, sizeof(NA), 1, fs);
+                std::fwrite(A.datos(), sizeof(double), a.k, fs);
+            }
+
             std::swap(A, P);
             NP = NA;
             NA = 0;
@@ -165,6 +185,7 @@ int main(int argc, char** argv) {
         K.llamadas(), K.phi(),
         static_cast<std::size_t>(2) * a.k * sizeof(double), K.bytes(), fuera);
 
+    if (fs) std::fclose(fs);
     if (out != stdout) std::fclose(out);
     return ok ? 0 : 1;
 }

@@ -61,14 +61,57 @@ quiere apuntar a otra ruta.
 |---|---|
 | `bin/verificar` | verifica el sketch contra los valores de referencia del enunciado (pesos, consistencia, mediana de `\|C\|`, una IP contra el vacío, linealidad, costo) |
 | `bin/verificar_cache` | verifica el caché: exactitud contra el modo sin caché, determinismo, validación de parámetros y `φ_B` |
+| `bin/intervalos` | Algoritmo 2: corta la traza en intervalos y estima `L̂_q` y `r̂_q` (sale CSV) |
+| `bin/exacto` | referencia exacta `IP→cuenta` por intervalo: `N_q`, `L_q`, `r_q`, memoria y top de IPs (uno o dos días) |
 | `bin/pcap2bin` | convierte `.pcap.gz` al formato binario de 24 B (material de la Tarea 1) |
+| `verificar.sh` | corre **todas** las comprobaciones de la Actividad 1 en una llamada (compila, `verificar`, `verificar_cache` y el contraste caché/sin caché sobre traza real) |
+| `reproducir.sh` | corre **todos** los experimentos y regenera las tablas y figuras del informe |
+
+Y los scripts de análisis:
+
+| script | qué hace |
+|---|---|
+| `scripts/analizar.py` | une los CSV del sketch con los exactos: tabla de error/p95/desviación y figura `rq_paneles.png` |
+| `scripts/tabla_phi.py` | arma la tabla de `φ_B` y throughput |
+| `scripts/comparar_dias.py` | compara los sketches guardados de dos trazas (por intervalo y total) |
 
 Ejemplos:
 
 ```bash
 ./bin/verificar
 ./bin/verificar_cache
+./verificar.sh          # todas las comprobaciones de la Actividad 1
 ```
+
+## Experimentos
+
+```bash
+./reproducir.sh          # compila, corre todo y genera resultados/
+```
+
+Semillas usadas en las cinco repeticiones: `σ ∈ {42, 1234, 2027, 777, 99991}`.
+Tamaño de intervalo: `T ∈ {10, 30, 60, 120}` s. Filas del sketch:
+`k ∈ {32, 128, 512}` (los tres salen de una corrida con `k = 512`). Caché:
+`B = 4096` (32 KiB), y en la tabla de costo `B ∈ {256, 4096, 65536}` más el
+caso sin caché.
+
+Los resultados quedan en `resultados/`:
+
+| archivo | contenido |
+|---|---|
+| `exacto_26_T*.csv` | referencia exacta por intervalo (día 26, un archivo por `T`) |
+| `int_26_T*_s*.csv` | estimaciones del sketch (4 `T` × 5 semillas) |
+| `exacto_25_26_T60.csv`, `exacto_26_30_T60.csv` | comparación exacta entre días |
+| `top_*.csv` | IPs de destino que más aportan al cambio, con protocolo y puertos |
+| `phi_T60_B*.csv`/`.log` | costo del caché por `B` |
+| `sk_*.bin` | sketches por intervalo guardados para la comparación entre días |
+| `tabla_error.*`, `tabla_phi.*`, `dias_*.csv` | tablas del informe |
+| `figuras/rq_paneles.png` | figura de `r_q`, un panel por `T` |
+
+Tiempos aproximados en 4 núcleos físicos: referencia exacta ~1 min; el barrido
+de 4 `T` × 5 semillas ~20-25 min; el costo del caché ~15 min (casi todo el
+caso sin caché); la comparación entre días ~10 min. Total, entre 60 y 90 min.
+`verificar.sh` tarda ~1 min.
 
 ## Estructura
 
@@ -77,8 +120,13 @@ src/cauchy.hpp          Matriz implícita (σ, k) + Sketch (y) + estimador de me
 src/cache.hpp           Caché de tamaño fijo (4 vías, desalojo de la menor cuenta)
 src/pcapbin.hpp         Lector mmap de los .bin de 24 B
 src/verificar.cpp       Verificación del sketch
+src/intervalos.cpp      Algoritmo 2: intervalos, CSV y sketches guardados
+src/exacto.cpp          Referencia exacta por intervalo
 src/verificar_cache.cpp Verificación del caché
 tools/pcap2bin.cpp      Conversor pcap -> bin (Tarea 1, sin cambios)
+scripts/                Análisis: tablas, figuras y comparación entre días
+resultados/             CSV, logs y figuras generados
+informe/                Informe en LaTeX (make informe)
 datos/                  Trazas (no versionadas)
 docs/                   Bitácora de decisiones de diseño
 ```
