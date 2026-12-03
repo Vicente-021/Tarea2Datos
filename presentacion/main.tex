@@ -147,27 +147,37 @@
 % ---------------------------------------------------------------------------
 \begin{frame}{El caché: agrupar cuentas}
   \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \begin{itemize}
-        \item Actualizar cuesta \textbf{13{,}9\,\textmu s} (512 tangentes).
-        \item Por linealidad, $y \mathrel{+}= c\cdot C_{\cdot,i}$: se acumula la
-              cuenta de cada IP y se vuelca una vez.
-        \item Invariante:
-          \[ y + \sum_v \text{cuenta}(v)\,C_{\cdot,\text{ip}(v)} = C\,x_R \]
-        \item Tras \texttt{Vaciar}, idéntico al procesamiento paquete a paquete
-              ($10^{-12}$).
-      \end{itemize}
+    \begin{column}{0.53\textwidth}
+      \textbf{Por qué.} Actualizar son 512 tangentes (13,9\,\textmu s); por
+      paquete, la traza tarda 25 min.
+
+      \smallskip
+      \textbf{Cómo.} $B$ casillas $(\text{ip},\text{cuenta})$ de 8 B, en
+      $B/W$ conjuntos de $W$ vías. El conjunto lo elige un hash de la IP.
+
+      \smallskip
+      \textbf{Colisión.} Si el conjunto se llena, sale la \textbf{menor
+      cuenta} y se vuelca con \texttt{Actualizar}: ahí se paga la tangente.
+      Llamar a \texttt{Actualizar} con $c>1$ es sumar la columna $c$ veces.
+
+      \smallskip
+      \[
+        \phi_B=\frac{\text{llamadas a \texttt{Actualizar}}}{\text{paquetes}}
+      \]
     \end{column}
-    \begin{column}{0.44\textwidth}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{No se pierde nada}
+        \[
+          y+\sum_v \text{cuenta}(v)\,C_{\cdot,\text{ip}(v)}=C\,x_R
+        \]
+        \small Tras \texttt{Vaciar} el sketch es exacto ($10^{-12}$).
+      \end{block}
       \begin{block}{Resultado}
         \centering
-        $B=4096$ (32 KiB) \\[2pt]
-        $\phi_B = 18{,}5\,\%$ de llamadas \\
-        $\mathbf{6{,}7\times}$ más throughput
+        $B=4096$, $W=4$ (32 KiB)\\
+        $\phi_B=18{,}5\,\%$ \quad $\mathbf{6{,}7\times}$ más throughput\\
+        \footnotesize con $W=1$: $\phi_B=19{,}9\,\%$
       \end{block}
-      \small
-      4 vías por conjunto; desaloja la menor cuenta, así el heavy hitter no
-      sale mientras haya un ratón.
     \end{column}
   \end{columns}
 \end{frame}
