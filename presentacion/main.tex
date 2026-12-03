@@ -1,0 +1,275 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,provide=*]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\usetheme{Boadilla}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}{\insertcaption}
+\setbeamerfont{frametitle}{size=\large}
+
+\title[Sketch de Cauchy]{Sketch de Cauchy para estimar el cambio de tráfico entre intervalos}
+\subtitle{Tarea 2 --- Tópicos en Grandes Volúmenes de Datos}
+\author[V. Hernández, V. Wiederhold]{
+  Vicente Hernández Guerraty \,--\, 2022412607 \\
+  Vicente Wiederhold \,--\, 2021460802
+}
+\institute[UdeC]{Universidad de Concepción \\ \small \texttt{github.com/Vicente-021/Tarea2Datos}}
+\date{4 de diciembre de 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{El problema}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      Dos períodos de tráfico. ¿Cuánto cambió \emph{IP por IP}?
+      \medskip
+      \begin{center}
+        \small
+        \begin{tabular}{lrr}
+          \toprule
+          IP & día 1 & día 2 \\
+          \midrule
+          A & 10 & 0 \\
+          B & 11 & 0 \\
+          C & 2  & 23 \\
+          \bottomrule
+        \end{tabular}
+      \end{center}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Contar paquetes no alcanza}
+        \[ |N_1 - N_2| = |23-23| = 0 \]
+        \[ \|x_1-x_2\|_1 = 10+11+21 = 42 \]
+      \end{block}
+      \par
+      Comparar totales dice ``no cambió nada''; el tráfico va a IPs
+      completamente distintas.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Por qué un sketch}
+  \begin{itemize}
+    \item Exacto exige una tabla IP$\to$cuenta por período:
+          \textbf{1{,}17 millones} de IPs en un minuto, \textbf{9--76 MB} por intervalo.
+    \item Un sketch resume cada vector en \textbf{512 números} (4 KiB):
+          el tamaño no depende del tráfico.
+    \item Estimamos $\|a-b\|_1$ con error de \textbf{5--7\,\%} sin guardar
+          ninguna tabla de IPs.
+  \end{itemize}
+  \medskip
+  \begin{center}
+    \small
+    \begin{tabular}{lrr}
+      \toprule
+      & tabla exacta & sketch + caché \\
+      \midrule
+      Memoria & 9--76 MB & \textbf{40 KiB} \\
+      Tamaño vs.\ tráfico & crece & constante \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Cómo funciona: 1-estabilidad y mediana}
+  Pesos Cauchy i.i.d.\ por IP y fila; el sketch es $y=Cx$.
+
+  \medskip
+  \begin{block}{1-estabilidad}
+    \[
+      (y_a-y_b)_j \;=\; \sum_i C_{ji}(a_i-b_i) \;\overset{d}{=}\; \|a-b\|_1\, X_j,
+      \qquad X_j \text{ Cauchy}
+    \]
+  \end{block}
+
+  \begin{block}{Estimador}
+    \[
+      \hat L \;=\; \operatorname{mediana}_{j=1..k}\bigl|y_a[j]-y_b[j]\bigr|
+      \quad\text{porque}\quad \operatorname{mediana}(|X|)=1
+    \]
+  \end{block}
+
+  \small
+  Cada fila es una medición del valor buscado con un ruido multiplicativo;
+  la mediana ignora las filas de cola pesada, el promedio no convergería.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{La matriz que no se guarda}
+  \begin{block}{Una entrada de $C$}
+    \[
+      C_{ji}=\tan\!\left(\pi\left(u-\tfrac12\right)\right),\quad
+      u=\left(\left\lfloor \tfrac{h}{2^{12}}\right\rfloor+\tfrac12\right)2^{-52},
+      \quad
+      h=M(g_j\oplus i),\ \ g_j=M(s\oplus j),\ \ s=M(\sigma)
+    \]
+  \end{block}
+  \begin{itemize}
+    \item $M$: finalizador de SplitMix64. Sólo se guardan las $k$ semillas $g_j$
+          (\textbf{4 KiB} con $k=512$).
+    \item Tres mezclas: evitan coincidencias estructurales entre filas y semillas.
+    \item 52 bits $+\tfrac12$: $u\in(0,1)$, la tangente siempre es finita.
+  \end{itemize}
+  \medskip
+  \centering\small
+  Misma semilla $\sigma$ $\Rightarrow$ misma matriz, sin transmitirla.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{El caché: agrupar cuentas}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item Actualizar cuesta \textbf{13{,}9\,\textmu s} (512 tangentes).
+        \item Por linealidad, $y \mathrel{+}= c\cdot C_{\cdot,i}$: se acumula la
+              cuenta de cada IP y se vuelca una vez.
+        \item Invariante:
+          \[ y + \sum_v \text{cuenta}(v)\,C_{\cdot,\text{ip}(v)} = C\,x_R \]
+        \item Tras \texttt{Vaciar}, idéntico al procesamiento paquete a paquete
+              ($10^{-12}$).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Resultado}
+        \centering
+        $B=4096$ (32 KiB) \\[2pt]
+        $\phi_B = 18{,}5\,\%$ de llamadas \\
+        $\mathbf{6{,}7\times}$ más throughput
+      \end{block}
+      \small
+      4 vías por conjunto; desaloja la menor cuenta, así el heavy hitter no
+      sale mientras haya un ratón.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Verificación (Actividad 1)}
+  \centering
+  \small
+  \begin{tabular}{@{}p{6.4cm}p{7.6cm}@{}}
+    \toprule
+    Prueba & Resultado \\
+    \midrule
+    \texttt{Mezclar(0)} & \texttt{0xE220A8397B1DCDAF} (el del enunciado) \\
+    \texttt{Entrada(42,1..3,192.168.0.1)} & coincide ($\le 1{,}3\cdot10^{-10}$) \\
+    Mediana de $|C_{ji}|$, $2\cdot10^6$ entradas & $0{,}999$ (el promedio: 19,89) \\
+    Una IP con cuenta $c$ vs.\ vacío & 34,7 / 17,3 / 7,0\,\% \\
+    Caché vs.\ sin caché ($T=10$ s) & $1{,}5\cdot10^{-12}$ \\
+    \bottomrule
+  \end{tabular}
+  \par\medskip
+  \normalsize
+  Todo en \texttt{./verificar.sh}, en una llamada.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Error frente a $k$ y $T$}
+  \centering
+  \small
+  \begin{tabular}{rrrrrrr}
+    \toprule
+    $T$ (s) & \multicolumn{2}{c}{$k=32$} & \multicolumn{2}{c}{$k=128$} & \multicolumn{2}{c}{$k=512$} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+     & error & sd & error & sd & error & sd \\
+    \midrule
+    10  & 21,8 & 28,0 & 10,9 & 13,7 & 5,5 & 6,8 \\
+    30  & 21,2 & 26,0 & 11,0 & 13,5 & 5,7 & 7,0 \\
+    60  & 17,5 & 22,1 & 11,6 & 14,2 & 5,1 & 6,3 \\
+    120 & 27,1 & 33,5 & 11,1 & 11,9 & 5,3 & 6,9 \\
+    \midrule
+    $\pi/(2\sqrt{k})$ & \multicolumn{2}{c}{27,8} & \multicolumn{2}{c}{13,9} & \multicolumn{2}{c}{6,9} \\
+    \bottomrule
+  \end{tabular}
+  \par\medskip
+  \normalsize
+  La desviación observada coincide con la teoría para $k=128$ y $k=512$.\\
+  \textbf{No depende de $T$ ni del tráfico}: sólo de $k$.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{$r_q$ a lo largo de la traza}
+  \centering
+  \includegraphics[width=0.64\textwidth]{../resultados/figuras/rq_paneles.png}
+  \par\scriptsize
+  Exacto (negro) vs.\ estimado (azul, media de 5 semillas) y su rango;
+  error relativo medio $5{,}5\,\%$ con $k=512$.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Memoria}
+  \centering
+  \small
+  \begin{tabular}{rrrr}
+    \toprule
+    $T$ (s) & IPs distintas (pico) & Tabla exacta & Sketch + caché \\
+    \midrule
+    10  & 264\,303    & 9,2 MB  & 40 KiB \\
+    30  & 614\,862    & 20,5 MB & 40 KiB \\
+    60  & 1\,166\,997 & 39,6 MB & 40 KiB \\
+    120 & 2\,202\,842 & 76,4 MB & 40 KiB \\
+    \bottomrule
+  \end{tabular}
+  \par\medskip
+  \normalsize
+  Hasta \textbf{1900 veces menos memoria}, y constante.\\
+  \small Los totales de un día completo exigen además $\sim$1,1 GB en la referencia.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Comparación entre días}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{El conjunto de destinos se renueva}
+        $r$ entre días: \textbf{0,999}\\
+        $r$ entre minutos consecutivos: \textbf{0,37}
+      \end{block}
+      \[ \|x_a-x_b\|_1 = 192{,}2\text{ M} \]
+      \[ |N_a-N_b| = 1{,}84\text{ M} \quad (105\times\text{ menor}) \]
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \begin{tabular}{lrl}
+        \toprule
+        IP & día & paquetes \\
+        \midrule
+        202.244.39.10  & 25 & 21,8 M \\
+        202.83.161.53  & 26 & 15,1 M \\
+        202.12.35.14   & 30 & 6,6 M \\
+        203.90.235.204 & 30 & 5,2 M (ICMP) \\
+        \bottomrule
+      \end{tabular}
+      \par\smallskip
+      Cada día tiene sus propios ``elefantes''; ninguno aparece en los otros dos.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Conclusiones}
+  \begin{itemize}
+    \item 512 números estiman $\|a-b\|_1$ con error de 5--7\,\% y desviación
+          $\pi/(2\sqrt{k})$, \emph{independiente del tráfico}.
+    \item Caché: 18,5\,\% de las llamadas, $6{,}7\times$ más rápido y exacto.
+    \item Entre días, $\|a-b\|_1$ es 21--105$\times$ mayor que $|N_a-N_b|$:
+          comparar sólo totales esconde el cambio.
+  \end{itemize}
+  \vfill
+  \centering
+  \small \texttt{github.com/Vicente-021/Tarea2Datos} \\[2pt]
+  Gracias.
+\end{frame}
+
+\end{document}

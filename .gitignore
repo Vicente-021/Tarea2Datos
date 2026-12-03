@@ -1,5 +1,7 @@
-# PDFs (enunciados, informes) y trazas
+# PDFs (enunciados) y trazas; el informe sí se versiona
 *.pdf
+!informe/main.pdf
+!presentacion/main.pdf
 
 # Trazas de MAWI y sus binarios de pcap2bin (no se suben)
 datos/
@@ -10,4 +12,3 @@ bin/
 *.o
 
 docs/
-informe/
