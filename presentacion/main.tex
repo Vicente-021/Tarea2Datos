@@ -172,11 +172,21 @@
         \]
         \small Tras \texttt{Vaciar} el sketch es exacto ($10^{-12}$).
       \end{block}
-      \begin{block}{Resultado}
-        \centering
-        $B=4096$, $W=4$ (32 KiB)\\
-        $\phi_B=18{,}5\,\%$ \quad $\mathbf{6{,}7\times}$ más throughput\\
-        \footnotesize con $W=1$: $\phi_B=19{,}9\,\%$
+      \begin{block}{Costo, sobre 8 M de paquetes}
+        \centering\footnotesize
+        \begin{tabular}{lrr}
+          \toprule
+          & sin caché & $B=4096$ \\
+          \midrule
+          llamadas & 8,0 M & 1,48 M \\
+          tiempo   & 129,6 s & 19,3 s \\
+          paq/s    & 62 mil & \textbf{415 mil} \\
+          \bottomrule
+        \end{tabular}
+
+        \smallskip
+        $\mathbf{6{,}7\times}$ más throughput con 32 KiB\\
+        \scriptsize con $W=1$: $\phi_B=19{,}9\,\%$ (4 vías: 18,5\,\%)
       \end{block}
     \end{column}
   \end{columns}
