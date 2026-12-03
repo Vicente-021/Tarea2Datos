@@ -94,8 +94,9 @@
           \[ d_j \;=\; y_{\text{lun}}[j]-y_{\text{mar}}[j] \;=\; \sum_i C_{ji}\,(a_i-b_i) \]
   \end{enumerate}
   \medskip
-  \centering
-  Cada coordenada es una suma ponderada al azar de las diferencias por IP.
+  \centering\small
+  $a_i$: paquetes hacia la IP $i$ en el primer período; $b_i$: en el segundo.\\
+  Cada coordenada es una suma ponderada al azar de esas diferencias.
 \end{frame}
 
 \begin{frame}{Por qué funciona: la mediana}
@@ -173,7 +174,7 @@
 % ---------------------------------------------------------------------------
 \begin{frame}{Verificación (Actividad 1)}
   \centering
-  \small
+  \centering\small
   \begin{tabular}{@{}p{6.4cm}p{7.6cm}@{}}
     \toprule
     Prueba & Resultado \\
@@ -193,7 +194,7 @@
 % ---------------------------------------------------------------------------
 \begin{frame}{Error frente a $k$ y $T$}
   \centering
-  \small
+  \centering\small
   \begin{tabular}{rrrrrrr}
     \toprule
     $T$ (s) & \multicolumn{2}{c}{$k=32$} & \multicolumn{2}{c}{$k=128$} & \multicolumn{2}{c}{$k=512$} \\
@@ -226,7 +227,7 @@
 % ---------------------------------------------------------------------------
 \begin{frame}{Memoria}
   \centering
-  \small
+  \centering\small
   \begin{tabular}{rrrr}
     \toprule
     $T$ (s) & IPs distintas (pico) & Tabla exacta & Sketch + caché \\
