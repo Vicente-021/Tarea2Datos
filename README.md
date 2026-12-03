@@ -120,9 +120,9 @@ Los resultados quedan en `resultados/`:
 | `tabla_error.*`, `tabla_phi.*`, `dias_*.csv` | tablas del informe |
 | `figuras/rq_paneles.png` | figura de `r_q`, un panel por `T` |
 
-Tiempos aproximados en 4 núcleos físicos: referencia exacta ~1 min; el barrido
-de 4 `T` × 5 semillas ~20-25 min; el costo del caché ~15 min (casi todo el
-caso sin caché); la comparación entre días ~10 min. Total, entre 60 y 90 min.
+Tiempos aproximados en un i5 de 4 núcleos físicos (8 hilos): referencia exacta
+~2 min; el barrido de 4 `T` × 5 semillas ~30 min; el costo del caché ~5 min; la
+comparación entre días ~8 min; el análisis ~1 min. Total, entre 45 y 60 min.
 `verificar.sh` tarda ~1 min.
 
 ## Estructura

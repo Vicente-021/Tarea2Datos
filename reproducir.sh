@@ -24,8 +24,8 @@
 #   tabla_dias.tex, dias_*.csv     tabla y datos de la comparacion entre dias
 #   figuras/rq_paneles.png         figura de r_q, un panel por T
 #
-# TIEMPO EN 4 NUCLEOS FISICOS: ~40 min (dominado por el paso 3, 20 corridas de
-# ~4 min sobre 100 M de paquetes).
+# TIEMPO EN UN i5 DE 4 NUCLEOS FISICOS: 45-60 min (dominado por el paso 2:
+# 20 corridas de ~4 min sobre 100 M de paquetes).
 set -euo pipefail
 cd "$(dirname "$0")"
 
