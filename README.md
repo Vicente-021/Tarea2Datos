@@ -13,8 +13,9 @@ Tópicos en Grandes Volúmenes de Datos, Tarea 2 2026.
 make          # deja bin/verificar, bin/verificar_cache y bin/pcap2bin
 ```
 
-Requiere `g++` con C++17. Los experimentos y las figuras usan además
-`python3` con `numpy` y `matplotlib` (ver `requirements.txt`).
+Requiere `g++` 13 con C++17 (probado con 13.3.0) y, para los scripts de
+análisis, `python3` 3.12 con `numpy` 2.5.3, `matplotlib` 3.11.2 y `pandas`
+3.0.6 (`requirements.txt`).
 
 ## Datos (no se versionan)
 
