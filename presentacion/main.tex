@@ -296,12 +296,18 @@
 
 % ---------------------------------------------------------------------------
 \begin{frame}{Conclusiones}
+  \small
   \begin{itemize}
     \item 512 números estiman $\|a-b\|_1$ con error de 5--7\,\% y desviación
           $\pi/(2\sqrt{k})$, \emph{independiente del tráfico}.
-    \item Caché: 18,5\,\% de las llamadas, $6{,}7\times$ más rápido y exacto.
+    \item 40 KiB fijos frente a 9--76 MB de la tabla exacta: el problema se
+          vuelve tratable.
+    \item El caché baja las actualizaciones a 18,5\,\% ($6{,}7\times$ más
+          rápido) sin cambiar el resultado ($10^{-12}$).
     \item Entre días, $\|a-b\|_1$ es 21--105$\times$ mayor que $|N_a-N_b|$:
           comparar sólo totales esconde el cambio.
+    \item La comparación exige compartir $\sigma$: con semillas distintas el
+          estimador mide ruido, no cambio.
   \end{itemize}
   \vfill
   \centering
